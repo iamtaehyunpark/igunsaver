@@ -1,0 +1,142 @@
+[app]
+id = "igunsaver"
+name = "Instagram Unsaver"
+description = "Safely unsave Instagram saved posts using a real Chrome session with human pacing, batch cooldowns, keep-lists, start-point controls, and JSON/CSV backup export."
+version = "0.1.0"
+mode = "cli"
+exec = "uv run igunsaver"
+cwd = "."
+env_manager = "uv"
+
+[ui]
+default_layout = "tab"
+entry = "ui/index.html"
+
+[resources]
+requires_gpu = false
+isolated_cache = false
+graceful_timeout_ms = 5000
+kill_timeout_ms = 2000
+
+[environment]
+secrets = []
+
+[environment.vars]
+
+[artifacts]
+output_dir = "./outputs"
+scratch_globs = []
+
+[inputs.mode]
+type = "select"
+cli_flag = "--mode"
+default = "auto"
+options = ["auto", "api", "ui"]
+
+[inputs.dry_run]
+type = "bool"
+cli_flag = "--dry-run"
+bool_style = "flag_only"
+default = true
+
+[inputs.max_posts]
+type = "int"
+cli_flag = "--max-posts"
+default = 250
+min = 0
+max = 10000
+
+[inputs.skip_first]
+type = "int"
+cli_flag = "--skip-first"
+default = 0
+min = 0
+max = 10000
+
+[inputs.start_from]
+type = "string"
+cli_flag = "--start-from"
+default = ""
+
+[inputs.oldest_first]
+type = "bool"
+cli_flag = "--oldest-first"
+bool_style = "flag_only"
+default = false
+
+[inputs.keep_posts]
+type = "string"
+cli_flag = "--keep-posts"
+default = ""
+
+[inputs.keep_file]
+type = "file"
+cli_flag = "--keep-file"
+required = false
+extensions = [".txt", ".csv", ".json"]
+
+[inputs.keep_authors]
+type = "string"
+cli_flag = "--keep-authors"
+default = ""
+
+[inputs.concurrency]
+type = "int"
+cli_flag = "--concurrency"
+default = 5
+min = 1
+max = 15
+
+[inputs.min_delay]
+type = "float"
+cli_flag = "--min-delay"
+default = 0.8
+min = 0.2
+max = 60.0
+
+[inputs.max_delay]
+type = "float"
+cli_flag = "--max-delay"
+default = 1.8
+min = 0.2
+max = 120.0
+
+[inputs.batch_size]
+type = "int"
+cli_flag = "--batch-size"
+default = 50
+min = 1
+max = 200
+
+[inputs.batch_pause]
+type = "float"
+cli_flag = "--batch-pause"
+default = 20.0
+min = 0.0
+max = 600.0
+
+[inputs.fail_pause]
+type = "float"
+cli_flag = "--fail-pause"
+default = 120.0
+min = 0.0
+max = 1800.0
+
+[inputs.max_fail_pauses]
+type = "int"
+cli_flag = "--max-fail-pauses"
+default = 5
+min = 0
+max = 50
+
+[inputs.username]
+type = "string"
+cli_flag = "--username"
+default = ""
+
+[inputs.login_timeout]
+type = "int"
+cli_flag = "--login-timeout"
+default = 300
+min = 30
+max = 900

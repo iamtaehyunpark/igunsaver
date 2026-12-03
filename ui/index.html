@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Instagram Unsaver</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1115;
+      --card: #171a21;
+      --border: #2a2f3a;
+      --text: #e8ecf2;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --input-bg: #101319;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --border: #dfe3ea;
+        --text: #151922;
+        --muted: #5c667a;
+        --input-bg: #ffffff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .container { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    .header p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.wide { grid-column: span 2; }
+    .field label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 18px;
+      font-size: 13px;
+    }
+    .file-row { display: flex; gap: 6px; }
+    .file-row input { flex: 1; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .metric {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .metric .k { font-size: 11px; color: var(--muted); }
+    .metric .v { font-size: 18px; font-weight: 650; margin-top: 2px; }
+    progress { width: 100%; height: 8px; accent-color: var(--accent); }
+    .status-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+    .toast { font-size: 12px; color: var(--ok); min-height: 16px; }
+    pre.log {
+      margin: 0;
+      padding: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      height: 190px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .artifacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .artifact-chip {
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Instagram Unsaver</h1>
+        <p>Fast concurrent replay with real Chrome session, start-point controls, and keep-lists.</p>
+      </div>
+      <div class="actions">
+        <button id="saveDefaultBtn" title="Save current settings as your default">Set as Default</button>
+        <button id="resetDefaultBtn" title="Restore factory default settings">Reset Defaults</button>
+        <button id="runBtn" class="primary">Run</button>
+        <button id="stopBtn" class="danger" disabled>Stop</button>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+    <div class="card">
+      <h2>Execution &amp; Speed</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="mode">Mode</label>
+          <select id="mode">
+            <option value="auto">auto (fast replay)</option>
+            <option value="api">api (fast replay only)</option>
+            <option value="ui">ui (grid click fallback)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="max_posts">Max Posts (0 = all)</label>
+          <input id="max_posts" type="number" min="0" max="10000" step="1" />
+        </div>
+        <div class="field">
+          <label for="concurrency">Delete at Once (Wave)</label>
+          <input id="concurrency" type="number" min="1" max="15" step="1" />
+        </div>
+        <div class="check-row">
+          <input id="dry_run" type="checkbox" />
+          <label for="dry_run">Dry Run (backup only)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Where to Start &amp; What to Keep</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="skip_first">Skip First N Posts</label>
+          <input id="skip_first" type="number" min="0" max="10000" step="1" />
+        </div>
+        <div class="field wide">
+          <label for="start_from">Start From Post (URL or shortcode)</label>
+          <input id="start_from" type="text" placeholder="https://www.instagram.com/p/..." />
+        </div>
+        <div class="check-row">
+          <input id="oldest_first" type="checkbox" />
+          <label for="oldest_first">Oldest First</label>
+        </div>
+        <div class="field wide">
+          <label for="keep_posts">Keep Posts (comma-separated URLs/codes)</label>
+          <input id="keep_posts" type="text" placeholder="CxYz123, https://www.instagram.com/p/..." />
+        </div>
+        <div class="field wide">
+          <label for="keep_authors">Keep Authors (comma-separated @users)</label>
+          <input id="keep_authors" type="text" placeholder="nasa, natgeo" />
+        </div>
+        <div class="field wide">
+          <label for="keep_file">Keep File (.txt / .csv / .json)</label>
+          <div class="file-row">
+            <input id="keep_file" type="text" placeholder="Optional file path" />
+            <button id="pickKeepFile" type="button">Browse</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pacing &amp; Session</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="min_delay">Min Delay (sec)</label>
+          <input id="min_delay" type="number" min="0.2" max="60" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="max_delay">Max Delay (sec)</label>
+          <input id="max_delay" type="number" min="0.2" max="120" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="batch_size">Batch Cooldown Every</label>
+          <input id="batch_size" type="number" min="1" max="200" step="1" />
+        </div>
+        <div class="field">
+          <label for="batch_pause">Batch Pause (sec)</label>
+          <input id="batch_pause" type="number" min="0" max="600" step="1" />
+        </div>
+        <div class="field">
+          <label for="fail_pause">Pause on Fail (sec)</label>
+          <input id="fail_pause" type="number" min="0" max="1800" step="5" />
+        </div>
+        <div class="field">
+          <label for="max_fail_pauses">Max Fail Pauses</label>
+          <input id="max_fail_pauses" type="number" min="0" max="50" step="1" />
+        </div>
+        <div class="field">
+          <label for="username">Username (optional)</label>
+          <input id="username" type="text" placeholder="auto-detect" />
+        </div>
+        <div class="field">
+          <label for="login_timeout">Login Timeout (sec)</label>
+          <input id="login_timeout" type="number" min="30" max="900" step="10" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="status-line">
+        <span id="progressMsg">Ready</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <progress id="progressBar" max="100" value="0"></progress>
+      <div class="metrics">
+        <div class="metric"><div class="k">Discovered</div><div class="v" id="mDiscovered">0</div></div>
+        <div class="metric"><div class="k">Unsaved</div><div class="v" id="mUnsaved">0</div></div>
+        <div class="metric"><div class="k">Failed</div><div class="v" id="mFailed">0</div></div>
+        <div class="metric"><div class="k">Remaining</div><div class="v" id="mRemaining">0</div></div>
+      </div>
+      <div id="artifacts" class="artifacts"></div>
+    </div>
+
+    <div class="card">
+      <h2>Live Output</h2>
+      <pre id="log" class="log"></pre>
+    </div>
+  </div>
+
+  <script>
+    const FACTORY_DEFAULTS = {
+      mode: "auto",
+      dry_run: true,
+      max_posts: 250,
+      concurrency: 5,
+      skip_first: 0,
+      start_from: "",
+      oldest_first: false,
+      keep_posts: "",
+      keep_file: "",
+      keep_authors: "",
+      min_delay: 0.8,
+      max_delay: 1.8,
+      batch_size: 50,
+      batch_pause: 20,
+      fail_pause: 120,
+      max_fail_pauses: 5,
+      username: "",
+      login_timeout: 300,
+    };
+
+    const STORAGE_KEY = "igunsaver.userDefaults.v1";
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      $("toast").textContent = msg;
+      setTimeout(() => {
+        if ($("toast").textContent === msg) $("toast").textContent = "";
+      }, 3000);
+    }
+
+    function applyValues(vals) {
+      const merged = Object.assign({}, FACTORY_DEFAULTS, vals || {});
+      $("mode").value = merged.mode;
+      $("dry_run").checked = Boolean(merged.dry_run);
+      $("max_posts").value = merged.max_posts;
+      $("concurrency").value = merged.concurrency;
+      $("skip_first").value = merged.skip_first;
+      $("start_from").value = merged.start_from || "";
+      $("oldest_first").checked = Boolean(merged.oldest_first);
+      $("keep_posts").value = merged.keep_posts || "";
+      $("keep_file").value = merged.keep_file || "";
+      $("keep_authors").value = merged.keep_authors || "";
+      $("min_delay").value = merged.min_delay;
+      $("max_delay").value = merged.max_delay;
+      $("batch_size").value = merged.batch_size;
+      $("batch_pause").value = merged.batch_pause;
+      $("fail_pause").value = merged.fail_pause;
+      $("max_fail_pauses").value = merged.max_fail_pauses;
+      $("username").value = merged.username || "";
+      $("login_timeout").value = merged.login_timeout;
+    }
+
+    function readValues() {
+      const inputs = {
+        mode: $("mode").value,
+        dry_run: $("dry_run").checked,
+        max_posts: Number($("max_posts").value || 0),
+        concurrency: Number($("concurrency").value || 5),
+        skip_first: Number($("skip_first").value || 0),
+        start_from: $("start_from").value.trim(),
+        oldest_first: $("oldest_first").checked,
+        keep_posts: $("keep_posts").value.trim(),
+        keep_authors: $("keep_authors").value.trim(),
+        min_delay: Number($("min_delay").value || 0.8),
+        max_delay: Number($("max_delay").value || 1.8),
+        batch_size: Number($("batch_size").value || 50),
+        batch_pause: Number($("batch_pause").value || 20),
+        fail_pause: Number($("fail_pause").value || 120),
+        max_fail_pauses: Number($("max_fail_pauses").value || 5),
+        username: $("username").value.trim(),
+        login_timeout: Number($("login_timeout").value || 300),
+      };
+      const kf = $("keep_file").value.trim();
+      if (kf) inputs.keep_file = kf;
+      return inputs;
+    }
+
+    async function loadInitialDefaults() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          applyValues(JSON.parse(saved));
+          return;
+        }
+      } catch (_) {}
+
+      if (window.homemade && typeof window.homemade.getPresets === "function") {
+        try {
+          const presets = await window.homemade.getPresets();
+          const def = Array.isArray(presets) ? presets.find((p) => p.name === "default") : null;
+          if (def && def.inputs) {
+            applyValues(def.inputs);
+            return;
+          }
+        } catch (_) {}
+      }
+      applyValues(FACTORY_DEFAULTS);
+    }
+
+    $("saveDefaultBtn").onclick = async () => {
+      const vals = readValues();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(vals));
+      } catch (_) {}
+      if (window.homemade && typeof window.homemade.savePreset === "function") {
+        try {
+          await window.homemade.savePreset("default", vals);
+        } catch (_) {}
+      }
+      showToast("Saved current settings as your default.");
+    };
+
+    $("resetDefaultBtn").onclick = () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      applyValues(FACTORY_DEFAULTS);
+      showToast("Restored factory default settings.");
+    };
+
+    $("pickKeepFile").onclick = async () => {
+      if (!window.homemade || !window.homemade.pickFile) return;
+      const p = await window.homemade.pickFile({ extensions: [".txt", ".csv", ".json"] });
+      if (p) $("keep_file").value = p;
+    };
+
+    function formatLogChunk(chunk) {
+      if (chunk == null) return "";
+      if (typeof chunk === "string") {
+        return chunk.endsWith("\n") ? chunk : chunk + "\n";
+      }
+      if (typeof chunk === "object") {
+        const text = chunk.line ?? chunk.text ?? chunk.data ?? chunk.chunk ?? chunk.message;
+        if (typeof text === "string") {
+          return text.endsWith("\n") ? text : text + "\n";
+        }
+        try {
+          return JSON.stringify(chunk) + "\n";
+        } catch (_) {}
+      }
+      return String(chunk) + "\n";
+    }
+
+    function appendLog(chunk) {
+      const text = formatLogChunk(chunk);
+      if (!text) return;
+      const el = $("log");
+      el.textContent += text;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function setRunning(running) {
+      $("runBtn").disabled = running;
+      $("stopBtn").disabled = !running;
+    }
+
+    if (window.homemade) {
+      window.homemade.onStdout((chunk) => appendLog(chunk));
+      window.homemade.onStderr((chunk) => appendLog(chunk));
+      window.homemade.onProgress((p) => {
+        const pct = (p && (p.percent ?? p.progress)) || 0;
+        const msg = (p && (p.message ?? p.text)) || "Running...";
+        $("progressBar").value = pct;
+        $("progressPct").textContent = `${Math.round(pct)}%`;
+        $("progressMsg").textContent = msg;
+      });
+      window.homemade.onMetric((m) => {
+        const data = (m && typeof m === "object" && (m.metrics || m.values || m.data)) || m || {};
+        if (data.discovered !== undefined) $("mDiscovered").textContent = data.discovered;
+        if (data.unsaved !== undefined) $("mUnsaved").textContent = data.unsaved;
+        if (data.failed !== undefined) $("mFailed").textContent = data.failed;
+        if (data.remaining !== undefined) $("mRemaining").textContent = data.remaining;
+      });
+      window.homemade.onArtifact((a) => {
+        const path = a.filePath || a.path || "";
+        if (!path) return;
+        const name = path.split("/").pop();
+        const btn = document.createElement("button");
+        btn.className = "artifact-chip";
+        btn.textContent = name;
+        btn.onclick = () => window.homemade.reveal && window.homemade.reveal(path);
+        $("artifacts").appendChild(btn);
+      });
+    }
+
+    $("runBtn").onclick = async () => {
+      if (!window.homemade || !window.homemade.run) {
+        showToast("Homemade bridge not available in standalone browser.");
+        return;
+      }
+      $("log").textContent = "";
+      $("artifacts").innerHTML = "";
+      $("mDiscovered").textContent = "0";
+      $("mUnsaved").textContent = "0";
+      $("mFailed").textContent = "0";
+      $("mRemaining").textContent = "0";
+      $("progressBar").value = 0;
+      $("progressPct").textContent = "0%";
+      $("progressMsg").textContent = "Starting...";
+      setRunning(true);
+      try {
+        const r = await window.homemade.run(readValues());
+        $("progressMsg").textContent = `Finished (${r && r.status ? r.status : "done"})`;
+      } catch (err) {
+        appendLog(`\n[UI Error] ${err}\n`);
+        $("progressMsg").textContent = "Error";
+      } finally {
+        setRunning(false);
+      }
+    };
+
+    $("stopBtn").onclick = async () => {
+      if (window.homemade && window.homemade.stop) {
+        await window.homemade.stop();
+        $("progressMsg").textContent = "Stopping...";
+      }
+    };
+
+    loadInitialDefaults();
+  </script>
+</body>
+</html>

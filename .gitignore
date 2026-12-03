@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+outputs/
+chrome-profile/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.DS_Store
+AGENTS.md
+CLAUDE.md
