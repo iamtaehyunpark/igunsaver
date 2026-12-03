@@ -37,12 +37,12 @@ options = ["auto", "api", "ui"]
 type = "bool"
 cli_flag = "--dry-run"
 bool_style = "flag_only"
-default = true
+default = false
 
 [inputs.max_posts]
 type = "int"
 cli_flag = "--max-posts"
-default = 250
+default = 700
 min = 0
 max = 10000
 
@@ -90,7 +90,7 @@ max = 15
 [inputs.min_delay]
 type = "float"
 cli_flag = "--min-delay"
-default = 0.8
+default = 0.6
 min = 0.2
 max = 60.0
 
@@ -104,14 +104,14 @@ max = 120.0
 [inputs.batch_size]
 type = "int"
 cli_flag = "--batch-size"
-default = 50
+default = 100
 min = 1
 max = 200
 
 [inputs.batch_pause]
 type = "float"
 cli_flag = "--batch-pause"
-default = 20.0
+default = 5.0
 min = 0.0
 max = 600.0
 

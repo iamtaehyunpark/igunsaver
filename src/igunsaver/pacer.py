@@ -12,10 +12,10 @@ from typing import Callable
 
 @dataclass
 class PacingConfig:
-    min_delay: float = 0.8
+    min_delay: float = 0.6
     max_delay: float = 1.8
-    batch_size: int = 50
-    batch_pause: float = 20.0
+    batch_size: int = 100
+    batch_pause: float = 5.0
     fail_pause: float = 120.0
     max_fail_pauses: int = 5
     max_rate_limit_retries: int = 2

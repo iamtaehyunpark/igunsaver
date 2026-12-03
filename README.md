@@ -38,7 +38,7 @@ A Google Chrome window will open. Log into Instagram once if prompted (your sess
 
 ### 3. Unsave posts (fast streaming concurrent mode)
 ```bash
-# Default: starts deleting at 40+ discovered posts, 5 at once, max 250 posts
+# Default: starts deleting at 40+ discovered posts, 5 at once, max 700 posts
 uv run igunsaver
 
 # Skip your newest 50 saved posts and delete the next 500
@@ -59,8 +59,8 @@ uv run igunsaver \
 # Tune concurrency & pacing (pause 120s immediately on any failure)
 uv run igunsaver \
   --concurrency 5 \
-  --min-delay 0.8 --max-delay 1.8 \
-  --batch-size 50 --batch-pause 20 \
+  --min-delay 0.6 --max-delay 1.8 \
+  --batch-size 100 --batch-pause 5 \
   --fail-pause 120 --max-fail-pauses 5
 ```
 
@@ -70,7 +70,7 @@ uv run igunsaver \
 | --- | --- | --- |
 | `--mode` | `auto` | `auto` (streaming capture-replay, falls back to UI), `api`, or `ui` (grid clicks) |
 | `--dry-run` | `false` | Discover and export JSON/CSV backup without unsaving |
-| `--max-posts` | `250` | Max posts to unsave in one run (`0` = unlimited) |
+| `--max-posts` | `700` | Max posts to unsave in one run (`0` = unlimited) |
 | `--concurrency` | `5` | Number of posts deleted simultaneously per wave (`1–15`) |
 | `--skip-first` | `0` | Keep the first `N` saved posts before starting deletion |
 | `--start-from` | `""` | Post URL, shortcode, or media ID to start deleting from |
@@ -78,8 +78,8 @@ uv run igunsaver \
 | `--keep-posts` | `""` | Comma-separated post URLs/shortcodes/IDs to never delete |
 | `--keep-file` | `""` | Path to `.txt`, `.csv`, or `.json` file of posts to never delete |
 | `--keep-authors` | `""` | Comma-separated Instagram usernames to never delete |
-| `--min-delay` / `--max-delay` | `0.8` / `1.8` | Random jittered delay (seconds) between waves |
-| `--batch-size` / `--batch-pause` | `50` / `20` | Cooldown pause (seconds) every `N` unsaves |
+| `--min-delay` / `--max-delay` | `0.6` / `1.8` | Random jittered delay (seconds) between waves |
+| `--batch-size` / `--batch-pause` | `100` / `5` | Cooldown pause (seconds) every `N` unsaves |
 | `--fail-pause` / `--max-fail-pauses` | `120` / `5` | Pause immediately on failure before starting a fresh batch |
 | `--profile-dir` | `~/.igunsaver/chrome-profile` | Persistent Chrome profile directory |
 | `--username` | auto-detect | Optional Instagram username (used in `ui` mode) |

@@ -46,8 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--max-posts",
         type=int,
-        default=250,
-        help="Maximum posts to unsave in this session (0 = unlimited; default: 250).",
+        default=700,
+        help="Maximum posts to unsave in this session (0 = unlimited; default: 700).",
     )
     parser.add_argument(
         "--skip-first",
@@ -93,8 +93,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--min-delay",
         type=float,
-        default=0.8,
-        help="Minimum random delay in seconds between unsaves (default: 0.8).",
+        default=0.6,
+        help="Minimum random delay in seconds between unsaves (default: 0.6).",
     )
     parser.add_argument(
         "--max-delay",
@@ -105,14 +105,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=50,
-        help="Pause for a cooldown after this many unsaves (default: 50).",
+        default=100,
+        help="Pause for a cooldown after this many unsaves (default: 100).",
     )
     parser.add_argument(
         "--batch-pause",
         type=float,
-        default=20.0,
-        help="Cooldown duration in seconds at each batch boundary (default: 20).",
+        default=5.0,
+        help="Cooldown duration in seconds at each batch boundary (default: 5).",
     )
     parser.add_argument(
         "--fail-pause",

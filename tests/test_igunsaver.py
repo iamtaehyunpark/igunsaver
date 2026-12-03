@@ -142,12 +142,12 @@ def test_cli_parser_defaults() -> None:
     args = parser.parse_args([])
     assert args.mode == "auto"
     assert args.dry_run is False
-    assert args.max_posts == 250
+    assert args.max_posts == 700
     assert args.concurrency == 5
-    assert args.min_delay == 0.8
+    assert args.min_delay == 0.6
     assert args.max_delay == 1.8
-    assert args.batch_size == 50
-    assert args.batch_pause == 20.0
+    assert args.batch_size == 100
+    assert args.batch_pause == 5.0
     assert args.fail_pause == 120.0
     assert args.max_fail_pauses == 5
 
